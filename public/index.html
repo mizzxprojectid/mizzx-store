@@ -333,7 +333,7 @@
     }
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
     }
     .stat-box {
@@ -415,7 +415,7 @@
     }
     .price-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 14px;
     }
     .card {
@@ -837,7 +837,7 @@
     /* ---- Responsive ---- */
     @media (max-width: 980px) {
       .hero-grid { grid-template-columns: 1fr; }
-      .stats-grid, .price-grid, .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid, .steps-grid { grid-template-columns: repeat(2, 1fr); }
       .feat-grid { grid-template-columns: repeat(2, 1fr); }
       .foot-grid { grid-template-columns: repeat(2, 1fr); }
     }
@@ -849,6 +849,26 @@
       .tier-switch { width: 100%; }
       .tier-btn { flex: 1; padding: 10px 12px; font-size: 12.5px; }
     }
+  
+    .promo-banner {
+      display: none;
+      margin: 0 auto 22px;
+      max-width: 720px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(31, 224, 158, 0.38);
+      background: linear-gradient(135deg, rgba(31, 224, 158, 0.14), rgba(56, 189, 248, 0.10));
+      text-align: center;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #e6fff5;
+    }
+    .promo-banner strong {
+      color: #1fe09e;
+      margin-right: 6px;
+      letter-spacing: 0.04em;
+    }
+    .promo-banner.show { display: block; }
   </style>
 </head>
 <body>
@@ -888,7 +908,7 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="hero-badge"><span class="dot-live"></span> Non-Root Game Utility • v1.4.0</div>
+          <div class="hero-badge"><span class="dot-live"></span> Non-Root Game Utility • v1.4.1</div>
           <h1>Optimasi Game Lebih Halus, <span class="accent">Key Aktif Otomatis.</span></h1>
           <p class="hero-desc">Tingkatkan stabilitas FPS dan kontrol bermain Android tanpa root lewat Shizuku. Pilih lisensi Standard atau Pro, bayar via QRIS/e-wallet, dan kode key langsung muncul otomatis.</p>
           <div class="hero-actions">
@@ -911,7 +931,7 @@
             </div>
             <div>
               <h3>Mizzx PRIME+ Lisensi</h3>
-              <p>Standard &amp; Pro Key mulai Rp 5.000. Buka Console Deck, PRIME Roblox Pro 240 FPS, dan Sensi Stabilitas v3.</p>
+              <p>Standard &amp; Pro Key mulai <span id="heroMinPrice">Rp 15.000</span>. Buka Console Deck, PRIME Roblox Pro 240 FPS, dan Sensi Stabilitas v3.</p>
             </div>
             <div class="show-foot">
               <span class="mono">MZX-XXXX-XXXX</span>
@@ -977,6 +997,7 @@
           </div>
         </div>
 
+        <div class="promo-banner" id="promoBanner"></div>
         <div class="price-grid" id="priceGrid"></div>
 
         <div class="pay-strip">
@@ -1076,7 +1097,7 @@
         <div class="sec-head">
           <span class="sec-kicker">Perbandingan Tier</span>
           <h2>Standard vs Pro</h2>
-          <p>Ringkasan fitur utama di Mizzx PRIME+ v1.4.0.</p>
+          <p>Ringkasan fitur utama di Mizzx PRIME+ v1.4.1.</p>
         </div>
         <div class="table-wrap">
           <table>
@@ -1222,7 +1243,7 @@
       <div class="modal-head">
         <div>
           <h3 id="modalTitle">Key PRO • Permanent</h3>
-          <div class="modal-sub" id="modalSub">Rp 50.000 • Aktif selamanya</div>
+          <div class="modal-sub" id="modalSub">Rp 80.000 • Aktif selamanya</div>
         </div>
         <button type="button" class="close-btn" aria-label="Tutup" onclick="closeModal()">×</button>
       </div>
@@ -1271,38 +1292,65 @@
   </div>
 
   <script>
+    /* =========================================================
+       PENGATURAN HARGA & MODE PROMO (EDIT DI SINI SAJA)
+       - Isi angka tanpa "Rp" dan tanpa titik (contoh: 25000).
+       - Untuk menyalakan PROMO: ubah promoMode: true, lalu atur
+         angka di promo tiap paket.
+       - Saat promoMode: false, otomatis memakai harga normal
+         (dan old sebagai harga coret).
+       - Semua kartu harga, % diskon, banner promo, dan teks
+         "mulai Rp ..." otomatis ikut berubah.
+       ========================================================= */
+    const PRICE_CONFIG = {
+      promoMode: false,
+      promoLabel: "PROMO SPESIAL",
+      promoNote: "Diskon terbatas! Harga kembali normal setelah promo berakhir.",
+      packages: {
+        pro_30d:  { normal: 25000, old: 50000,  promo: 20000 },
+        pro_90d:  { normal: 50000, old: 80000,  promo: 40000 },
+        pro_perm: { normal: 80000, old: 100000, promo: 65000 },
+        std_30d:  { normal: 15000, old: 25000,  promo: 10000 },
+        std_90d:  { normal: 25000, old: 35000,  promo: 20000 },
+        std_perm: { normal: 35000, old: 50000,  promo: 25000 }
+      }
+    };
+
+    function formatRupiah(amount) {
+      return "Rp " + Number(amount || 0).toLocaleString("id-ID");
+    }
+
+    function getActivePricing(id) {
+      const cfg = PRICE_CONFIG.packages[id];
+      if (!cfg) return { priceNum: 0, oldNum: 0, price: "Rp 0", oldPrice: "" };
+      const isPromo = Boolean(PRICE_CONFIG.promoMode && cfg.promo > 0 && cfg.promo < cfg.normal);
+      const priceNum = isPromo ? cfg.promo : cfg.normal;
+      const oldNum = isPromo ? (cfg.old > cfg.normal ? cfg.old : cfg.normal) : cfg.old;
+      return {
+        priceNum,
+        oldNum,
+        price: formatRupiah(priceNum),
+        oldPrice: oldNum > priceNum ? formatRupiah(oldNum) : "",
+        isPromo
+      };
+    }
+
     const PACKAGES = {
       PRO: [
-        {
-          id: "pro_7d",
-          name: "Trial 7 Hari",
-          fullName: "Key PRO • 7 Hari",
-          dur: "Aktif 7 hari penuh",
-          price: "Rp 8.000",
-          oldPrice: "Rp 15.000",
-          tag: "PRO 7H",
-          featured: false,
-          features: [
-            "Semua fitur Standard",
-            "PRIME Roblox Pro (240 FPS)",
-            "Sensi Stabilitas (touchremap v3)",
-            "Semua Pro Tools & Terminal"
-          ]
-        },
         {
           id: "pro_30d",
           name: "1 Bulan",
           fullName: "Key PRO • 1 Bulan",
           dur: "Aktif 30 hari penuh",
-          price: "Rp 20.000",
-          oldPrice: "Rp 49.000",
+          price: getActivePricing("pro_30d").price,
+          oldPrice: getActivePricing("pro_30d").oldPrice,
           tag: "PRO 30H",
           featured: false,
           features: [
             "Semua fitur Standard",
-            "PRIME Roblox Pro (240 FPS)",
-            "Sensi Stabilitas & profil per-game",
-            "HyperBoost, ART & Freezer"
+            "HyperBoost Ultra & ART Speed Compiler",
+            "Background Freezer & Touch Boost Pro",
+            "DNS Gaming, Pelindung Termal & Terminal Skrip"
           ]
         },
         {
@@ -1310,14 +1358,14 @@
           name: "3 Bulan",
           fullName: "Key PRO • 3 Bulan",
           dur: "Aktif 90 hari penuh",
-          price: "Rp 40.000",
-          oldPrice: "Rp 99.000",
+          price: getActivePricing("pro_90d").price,
+          oldPrice: getActivePricing("pro_90d").oldPrice,
           tag: "HEMAT",
           featured: false,
           features: [
             "Semua fitur Standard",
-            "PRIME Roblox Pro (240 FPS)",
-            "Sensi Stabilitas (touchremap v3)",
+            "HyperBoost Ultra & ART Speed Compiler",
+            "Background Freezer & Touch Boost Pro",
             "Prioritas update & bantuan admin"
           ]
         },
@@ -1326,50 +1374,34 @@
           name: "Permanent",
           fullName: "Key PRO • Permanent",
           dur: "Aktif selamanya (sekali bayar)",
-          price: "Rp 50.000",
-          oldPrice: "Rp 150.000",
+          price: getActivePricing("pro_perm").price,
+          oldPrice: getActivePricing("pro_perm").oldPrice,
           tag: "TERBAIK",
           featured: true,
           features: [
             "Semua fitur Standard + Unlimited",
-            "PRIME Roblox Pro (240 FPS)",
-            "Sensi Stabilitas (touchremap v3)",
-            "HyperBoost, ART, Freezer & Terminal",
+            "HyperBoost Ultra & ART Speed Compiler",
+            "Background Freezer & Touch Boost Pro",
+            "DNS Gaming, Pelindung Termal & Terminal Skrip",
             "Prioritas update fitur baru"
           ]
         }
       ],
       STANDARD: [
         {
-          id: "std_7d",
-          name: "Trial 7 Hari",
-          fullName: "Key STANDARD • 7 Hari",
-          dur: "Aktif 7 hari penuh",
-          price: "Rp 5.000",
-          oldPrice: "Rp 10.000",
-          tag: "STD 7H",
-          featured: false,
-          features: [
-            "Unlimited Energy (bebas iklan)",
-            "PRIME Roblox + 7 Preset Game",
-            "Console Deck Overlay",
-            "Crosshair Custom & Smart DPI"
-          ]
-        },
-        {
           id: "std_30d",
           name: "1 Bulan",
           fullName: "Key STANDARD • 1 Bulan",
           dur: "Aktif 30 hari penuh",
-          price: "Rp 10.000",
-          oldPrice: "Rp 25.000",
+          price: getActivePricing("std_30d").price,
+          oldPrice: getActivePricing("std_30d").oldPrice,
           tag: "STD 30H",
           featured: false,
           features: [
             "Unlimited Energy (bebas iklan)",
-            "PRIME Roblox + FPS Limit Android",
-            "Console Deck Overlay",
-            "Mode Ringan Auto-Reset"
+            "Game Turbo & Sensi X+Y",
+            "Smart DPI & Tekstur Ringan",
+            "Floating Crosshair Custom"
           ]
         },
         {
@@ -1377,15 +1409,15 @@
           name: "3 Bulan",
           fullName: "Key STANDARD • 3 Bulan",
           dur: "Aktif 90 hari penuh",
-          price: "Rp 25.000",
-          oldPrice: "Rp 60.000",
+          price: getActivePricing("std_90d").price,
+          oldPrice: getActivePricing("std_90d").oldPrice,
           tag: "HEMAT",
           featured: false,
           features: [
             "Unlimited Energy (bebas iklan)",
-            "PRIME Roblox + 7 Preset Game",
-            "Console Deck Overlay",
-            "Crosshair Custom & Game Turbo"
+            "Game Turbo & Sensi X+Y",
+            "Smart DPI & Tekstur Ringan",
+            "Floating Crosshair Custom"
           ]
         },
         {
@@ -1393,20 +1425,33 @@
           name: "Permanent",
           fullName: "Key STANDARD • Permanent",
           dur: "Aktif selamanya (sekali bayar)",
-          price: "Rp 35.000",
-          oldPrice: "Rp 90.000",
+          price: getActivePricing("std_perm").price,
+          oldPrice: getActivePricing("std_perm").oldPrice,
           tag: "POPULER",
           featured: true,
           features: [
             "Unlimited Energy selamanya",
-            "PRIME Roblox + 7 Preset Game",
-            "FPS Limit Android & Game Turbo",
-            "Console Deck & Crosshair Custom",
-            "Mode Ringan Auto-Reset & Smart DPI"
+            "Game Turbo & Sensi X+Y",
+            "Smart DPI & Tekstur Ringan",
+            "Floating Crosshair Custom",
+            "Mode Ringan Auto-Reset"
           ]
         }
       ]
     };
+
+    (function syncPromoUI() {
+      const banner = document.getElementById("promoBanner");
+      if (banner && PRICE_CONFIG.promoMode) {
+        banner.innerHTML = `<strong>${PRICE_CONFIG.promoLabel}</strong> ${PRICE_CONFIG.promoNote}`;
+        banner.classList.add("show");
+      }
+      const heroMin = document.getElementById("heroMinPrice");
+      if (heroMin) {
+        const minVal = Math.min(...Object.keys(PRICE_CONFIG.packages).map(id => getActivePricing(id).priceNum));
+        heroMin.textContent = formatRupiah(minVal);
+      }
+    })();
 
     const ACTIVATION_TABS = {
       auto: [
