@@ -20,6 +20,7 @@ export default async function handler(req, res) {
 
     const rand = crypto.randomBytes(2).toString("hex").toUpperCase();
     const orderId = `ORD-${Date.now().toString(36).toUpperCase()}-${rand}`;
+    const statusToken = crypto.randomBytes(16).toString("hex");
     const safeDevice = String(device).trim().slice(0, 80);
     const safeName = String(buyerName).trim().slice(0, 50) || "Customer Mizzx";
 
@@ -69,6 +70,7 @@ export default async function handler(req, res) {
       buyerDevice: safeDevice,
       status: "PENDING",
       licenseKey: "",
+      statusToken,
       snapToken: snapData.token || "",
       redirectUrl: snapData.redirect_url,
       paymentProvider: "MIDTRANS",
@@ -77,6 +79,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       orderId,
+      statusToken,
       packageName: pkg.name,
       amount: pkg.price,
       snapToken: snapData.token,

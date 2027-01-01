@@ -1808,7 +1808,7 @@
         document.getElementById("reopenPayBtn").href = data.redirectUrl;
         window.open(data.redirectUrl, "_blank", "noopener");
 
-        startPolling(data.orderId);
+        startPolling(data.orderId, data.statusToken);
       } catch (err) {
         btn.disabled = false;
         btn.textContent = "Bayar Otomatis (QRIS / e-Wallet)";
@@ -1816,11 +1816,11 @@
       }
     }
 
-    function startPolling(orderId) {
+    function startPolling(orderId, statusToken) {
       stopPolling();
       pollTimer = setInterval(async () => {
         try {
-          const r = await fetch(`/api/order-status?id=${encodeURIComponent(orderId)}`);
+          const r = await fetch(`/api/order-status?id=${encodeURIComponent(orderId)}&token=${encodeURIComponent(statusToken || "")}`);
           if (!r.ok) return;
           const d = await r.json();
           if (d.status === "PAID" && d.licenseKey) {
@@ -3460,7 +3460,7 @@
         document.getElementById("reopenPayBtn").href = data.redirectUrl;
         window.open(data.redirectUrl, "_blank", "noopener");
 
-        startPolling(data.orderId);
+        startPolling(data.orderId, data.statusToken);
       } catch (err) {
         btn.disabled = false;
         btn.textContent = "Bayar Otomatis (QRIS / e-Wallet)";
@@ -3468,11 +3468,11 @@
       }
     }
 
-    function startPolling(orderId) {
+    function startPolling(orderId, statusToken) {
       stopPolling();
       pollTimer = setInterval(async () => {
         try {
-          const r = await fetch(`/api/order-status?id=${encodeURIComponent(orderId)}`);
+          const r = await fetch(`/api/order-status?id=${encodeURIComponent(orderId)}&token=${encodeURIComponent(statusToken || "")}`);
           if (!r.ok) return;
           const d = await r.json();
           if (d.status === "PAID" && d.licenseKey) {

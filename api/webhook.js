@@ -1,6 +1,12 @@
 import crypto from "crypto";
 import { getDb, generateLicenseKey, admin } from "./_lib/config.js";
 
+function signatureMatches(expectedHex, provided) {
+  const a = Buffer.from(expectedHex, "utf8");
+  const b = Buffer.from(String(provided || "").toLowerCase(), "utf8");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -27,7 +33,7 @@ export default async function handler(req, res) {
       .update(`${orderId}${statusCode}${grossAmount}${serverKey}`)
       .digest("hex");
 
-    if (expectedSig !== String(signatureKey).toLowerCase()) {
+    if (!signatureMatches(expectedSig, signatureKey)) {
       return res.status(403).json({ error: "Signature tidak valid." });
     }
 
@@ -37,6 +43,14 @@ export default async function handler(req, res) {
     const isFailed = ["expire", "cancel", "deny"].includes(txStatus);
 
     if (isPaid) {
+      const preSnap = await orderRef.get();
+      if (!preSnap.exists) {
+        return res.status(200).json({ ok: true });
+      }
+      if (Number(preSnap.data().amount) !== Number(grossAmount)) {
+        return res.status(400).json({ error: "Nominal pembayaran tidak sesuai dengan order." });
+      }
+
       await db.runTransaction(async (tx) => {
         const orderSnap = await tx.get(orderRef);
         if (!orderSnap.exists) return;
@@ -76,7 +90,13 @@ export default async function handler(req, res) {
         });
       });
     } else if (isFailed) {
-      await orderRef.set({ status: "FAILED", txStatus }, { merge: true });
+      await db.runTransaction(async (tx) => {
+        const orderSnap = await tx.get(orderRef);
+        if (!orderSnap.exists) return;
+        // Jangan menimpa order yang sudah lunas bila webhook gagal datang terlambat.
+        if (orderSnap.data().status === "PAID") return;
+        tx.update(orderRef, { status: "FAILED", txStatus });
+      });
     }
 
     return res.status(200).json({ ok: true });
