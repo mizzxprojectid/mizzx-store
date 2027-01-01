@@ -1,16 +1,31 @@
 import crypto from "crypto";
 import admin from "firebase-admin";
 
-export const PACKAGES = {
-  pro_7d:   { id: "pro_7d",   name: "Key PRO • 7 Hari",        tier: "PRO",      durationDays: 7,  price: 8000  },
-  pro_30d:  { id: "pro_30d",  name: "Key PRO • 1 Bulan",       tier: "PRO",      durationDays: 30, price: 20000 },
-  pro_90d:  { id: "pro_90d",  name: "Key PRO • 3 Bulan",       tier: "PRO",      durationDays: 90, price: 40000 },
-  pro_perm: { id: "pro_perm", name: "Key PRO • Permanent",     tier: "PRO",      durationDays: 0,  price: 50000 },
-  std_7d:   { id: "std_7d",   name: "Key STANDARD • 7 Hari",   tier: "STANDARD", durationDays: 7,  price: 5000  },
-  std_30d:  { id: "std_30d",  name: "Key STANDARD • 1 Bulan",  tier: "STANDARD", durationDays: 30, price: 10000 },
-  std_90d:  { id: "std_90d",  name: "Key STANDARD • 3 Bulan",  tier: "STANDARD", durationDays: 90, price: 25000 },
-  std_perm: { id: "std_perm", name: "Key STANDARD • Permanent",tier: "STANDARD", durationDays: 0,  price: 35000 },
+// Samakan dengan PRICE_CONFIG di public/index.html
+// Ubah PROMO_MODE ke true hanya saat promo sedang aktif.
+const PROMO_MODE = false;
+
+const RAW_PACKAGES = {
+  pro_30d:  { id: "pro_30d",  name: "Key PRO • 1 Bulan",        tier: "PRO",      durationDays: 30, price: 25000, promoPrice: 20000 },
+  pro_90d:  { id: "pro_90d",  name: "Key PRO • 3 Bulan",        tier: "PRO",      durationDays: 90, price: 50000, promoPrice: 40000 },
+  pro_perm: { id: "pro_perm", name: "Key PRO • Permanent",      tier: "PRO",      durationDays: 0,  price: 80000, promoPrice: 65000 },
+  std_30d:  { id: "std_30d",  name: "Key STANDARD • 1 Bulan",   tier: "STANDARD", durationDays: 30, price: 15000, promoPrice: 10000 },
+  std_90d:  { id: "std_90d",  name: "Key STANDARD • 3 Bulan",   tier: "STANDARD", durationDays: 90, price: 25000, promoPrice: 20000 },
+  std_perm: { id: "std_perm", name: "Key STANDARD • Permanent", tier: "STANDARD", durationDays: 0,  price: 35000, promoPrice: 25000 },
 };
+
+export const PACKAGES = Object.fromEntries(
+  Object.entries(RAW_PACKAGES).map(([key, pkg]) => [
+    key,
+    {
+      id: pkg.id,
+      name: pkg.name,
+      tier: pkg.tier,
+      durationDays: pkg.durationDays,
+      price: PROMO_MODE && pkg.promoPrice > 0 ? pkg.promoPrice : pkg.price,
+    },
+  ])
+);
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 

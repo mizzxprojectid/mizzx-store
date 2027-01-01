@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     }
 
     const rand = crypto.randomBytes(2).toString("hex").toUpperCase();
-    const orderId = `MZX-${Date.now().toString(36).toUpperCase()}-${rand}`;
+    const orderId = `ORD-${Date.now().toString(36).toUpperCase()}-${rand}`;
     const safeDevice = String(device).trim().slice(0, 80);
     const safeName = String(buyerName).trim().slice(0, 50) || "Customer Mizzx";
 

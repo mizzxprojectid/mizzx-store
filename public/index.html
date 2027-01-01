@@ -333,7 +333,7 @@
     }
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
     }
     .stat-box {
@@ -415,7 +415,7 @@
     }
     .price-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 14px;
     }
     .card {
@@ -837,7 +837,7 @@
     /* ---- Responsive ---- */
     @media (max-width: 980px) {
       .hero-grid { grid-template-columns: 1fr; }
-      .stats-grid, .price-grid, .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid, .steps-grid { grid-template-columns: repeat(2, 1fr); }
       .feat-grid { grid-template-columns: repeat(2, 1fr); }
       .foot-grid { grid-template-columns: repeat(2, 1fr); }
     }
@@ -848,6 +848,120 @@
       .stats-grid, .price-grid, .feat-grid, .steps-grid, .foot-grid { grid-template-columns: 1fr; }
       .tier-switch { width: 100%; }
       .tier-btn { flex: 1; padding: 10px 12px; font-size: 12.5px; }
+    }
+  
+    .promo-banner {
+      display: none;
+      margin: 0 auto 22px;
+      max-width: 720px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(31, 224, 158, 0.38);
+      background: linear-gradient(135deg, rgba(31, 224, 158, 0.14), rgba(56, 189, 248, 0.10));
+      text-align: center;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #e6fff5;
+    }
+    .promo-banner strong {
+      color: #1fe09e;
+      margin-right: 6px;
+      letter-spacing: 0.04em;
+    }
+    .promo-banner.show { display: block; }
+  
+    /* ---- Refund Policy Section ---- */
+    .refund-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .refund-updated { font-size: 12.5px; color: var(--dim); }
+    .refund-lang {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    .refund-lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .refund-lang-btn.active {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+    .refund-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .refund-card {
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+    }
+    .refund-card.full { grid-column: 1 / -1; }
+    .refund-card.ok { border-color: rgba(30, 230, 163, 0.24); }
+    .refund-card.no { border-color: rgba(248, 113, 113, 0.22); }
+    .refund-card h3 {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .r-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .r-badge.ok { background: var(--emerald-soft); color: var(--emerald); }
+    .r-badge.no { background: rgba(248, 113, 113, 0.12); color: #f87171; }
+    .r-badge.info { background: var(--cyan-soft); color: var(--cyan); }
+    .refund-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 8px; }
+    .refund-card p:last-child { margin-bottom: 0; }
+    .refund-card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+      display: grid;
+      gap: 7px;
+    }
+    .refund-note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    #refund [data-rlang="en"] { display: none; }
+    #refund.en [data-rlang="id"] { display: none; }
+    #refund.en [data-rlang="en"] { display: block; }
+    @media (max-width: 780px) {
+      .refund-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -865,6 +979,7 @@
         <a href="#aktivasi">Aktivasi</a>
         <a href="#module">Module VVIP</a>
         <a href="#faq">FAQ</a>
+        <a href="#refund">Refund</a>
       </nav>
       <div class="nav-right">
         <a href="https://sfl.gl/FoGV" target="_blank" rel="noopener" class="nav-cta">Key Gratis</a>
@@ -879,6 +994,7 @@
       <a href="#aktivasi" onclick="toggleMobileMenu()">Cara Aktivasi</a>
       <a href="#module" onclick="toggleMobileMenu()">Module VVIP</a>
       <a href="#faq" onclick="toggleMobileMenu()">FAQ</a>
+      <a href="#refund" onclick="toggleMobileMenu()">Kebijakan Refund</a>
       <a href="https://sfl.gl/FoGV" target="_blank" rel="noopener" style="color:var(--emerald)">Coba Key Gratis →</a>
     </div>
   </header>
@@ -888,7 +1004,7 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="hero-badge"><span class="dot-live"></span> Non-Root Game Utility • v1.4.0</div>
+          <div class="hero-badge"><span class="dot-live"></span> Non-Root Game Utility • v1.4.1</div>
           <h1>Optimasi Game Lebih Halus, <span class="accent">Key Aktif Otomatis.</span></h1>
           <p class="hero-desc">Tingkatkan stabilitas FPS dan kontrol bermain Android tanpa root lewat Shizuku. Pilih lisensi Standard atau Pro, bayar via QRIS/e-wallet, dan kode key langsung muncul otomatis.</p>
           <div class="hero-actions">
@@ -911,7 +1027,7 @@
             </div>
             <div>
               <h3>Mizzx PRIME+ Lisensi</h3>
-              <p>Standard &amp; Pro Key mulai Rp 5.000. Buka Console Deck, PRIME Roblox Pro 240 FPS, dan Sensi Stabilitas v3.</p>
+              <p>Standard &amp; Pro Key mulai <span id="heroMinPrice">Rp 15.000</span>. Buka Console Deck, PRIME Roblox Pro 240 FPS, dan Sensi Stabilitas v3.</p>
             </div>
             <div class="show-foot">
               <span class="mono">MZX-XXXX-XXXX</span>
@@ -977,6 +1093,7 @@
           </div>
         </div>
 
+        <div class="promo-banner" id="promoBanner"></div>
         <div class="price-grid" id="priceGrid"></div>
 
         <div class="pay-strip">
@@ -1076,7 +1193,7 @@
         <div class="sec-head">
           <span class="sec-kicker">Perbandingan Tier</span>
           <h2>Standard vs Pro</h2>
-          <p>Ringkasan fitur utama di Mizzx PRIME+ v1.4.0.</p>
+          <p>Ringkasan fitur utama di Mizzx PRIME+ v1.4.1.</p>
         </div>
         <div class="table-wrap">
           <table>
@@ -1169,6 +1286,122 @@
         </div>
       </div>
     </section>
+
+    <!-- Kebijakan Refund -->
+    <section class="block" id="refund">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-kicker">Legal</span>
+          <h2>Kebijakan Refund</h2>
+          <p>Penjelasan transparan kapan pengembalian dana lisensi Mizzx PRIME+ dapat diberikan dan kapan tidak.</p>
+          <div class="refund-head-row">
+            <span class="refund-updated">Terakhir diperbarui 1 Januari 2027</span>
+            <div class="refund-lang" role="group" aria-label="Bahasa kebijakan refund">
+              <button type="button" class="refund-lang-btn active" id="rBtnId" onclick="setRefundLang('id')">ID</button>
+              <button type="button" class="refund-lang-btn" id="rBtnEn" onclick="setRefundLang('en')">EN</button>
+            </div>
+          </div>
+        </div>
+
+        <div data-rlang="id">
+          <div class="refund-grid">
+            <article class="refund-card full">
+              <h3><span class="r-badge info">i</span>Coba dulu sebelum membeli</h3>
+              <p><strong>Key Free</strong> tersedia gratis untuk mencoba fitur dasar aplikasi dan memastikan Mizzx PRIME+ berjalan baik di perangkatmu (termasuk pengecekan Shizuku atau Wireless Debugging). Kami sangat menyarankan mencobanya lebih dulu sebelum membeli paket Standard atau Pro.</p>
+            </article>
+
+            <article class="refund-card ok">
+              <h3><span class="r-badge ok">✓</span>Refund dapat diberikan jika</h3>
+              <ul>
+                <li>Lisensi tidak aktif setelah pembayaran berhasil, dan kendalanya tidak dapat kami perbaiki dalam waktu wajar.</li>
+                <li>Terjadi pembayaran ganda untuk paket lisensi yang sama.</li>
+                <li>Aplikasi mengalami galat berat yang membuatnya tidak dapat dipakai sama sekali di perangkatmu, dan tim kami tidak berhasil mengatasinya.</li>
+              </ul>
+              <div class="refund-note">Pengajuan dilakukan paling lambat <strong>7 hari</strong> sejak tanggal pembelian, disertai bukti pembayaran dan <strong>Device ID</strong>.</div>
+            </article>
+
+            <article class="refund-card no">
+              <h3><span class="r-badge no">✕</span>Refund tidak dapat diberikan jika</h3>
+              <ul>
+                <li>Kamu berubah pikiran setelah lisensi aktif dan sempat dipakai.</li>
+                <li>Kamu salah membeli paket (Standard vs Pro) atau ingin menukar durasi paket.</li>
+                <li>Kamu mengganti perangkat — untuk key 1 perangkat, gunakan fitur <strong>Reset Perangkat (Pindah HP)</strong> di dalam aplikasi (batas 1× per 24 jam).</li>
+                <li>Akunmu dikenai tindakan atau sanksi oleh penyedia game (misalnya Roblox atau Free Fire).</li>
+                <li>Fitur yang diharapkan tidak tercantum di paket yang dibeli, atau membutuhkan akses <strong>Root (LV 3)</strong> pada perangkat non-root.</li>
+                <li>Lisensi dicabut karena pelanggaran syarat dan ketentuan, termasuk berbagi key 1 perangkat secara tidak sah.</li>
+              </ul>
+            </article>
+
+            <article class="refund-card">
+              <h3><span class="r-badge info">?</span>Cara mengajukan</h3>
+              <p>Hubungi admin melalui WhatsApp resmi dengan menyertakan:</p>
+              <ul>
+                <li>Tanggal pembelian dan bukti pembayaran/transfer.</li>
+                <li><strong>Device ID</strong> (lihat di tab <em>Akun → Lisensi</em> aplikasi).</li>
+                <li>Kode key <span class="mono">MZX-XXXX-XXXX</span> (jika sudah diterima).</li>
+                <li>Penjelasan singkat masalah beserta screenshot bila ada.</li>
+              </ul>
+              <div class="refund-note">Ditinjau maksimal <strong>3 hari kerja</strong>. Jika disetujui, dana dikembalikan melalui metode pembayaran yang sama.</div>
+            </article>
+
+            <article class="refund-card">
+              <h3><span class="r-badge info">!</span>Sebelum mengajukan refund</h3>
+              <p>Banyak kendala sebenarnya bisa diselesaikan dengan cepat — misalnya aktivasi ulang Shizuku atau Wireless Debugging setelah HP dinyalakan ulang, atau izin notifikasi/debugging yang belum aktif. Hubungi dukungan kami dulu sebelum meminta pengembalian dana.</p>
+              <div class="refund-note"><a href="https://wa.me/message/2ZEKXHODTY3TG1" target="_blank" rel="noopener" style="color:var(--emerald);font-weight:700">Hubungi Admin WhatsApp →</a></div>
+            </article>
+          </div>
+        </div>
+
+        <div data-rlang="en">
+          <div class="refund-grid">
+            <article class="refund-card full">
+              <h3><span class="r-badge info">i</span>Try before you buy</h3>
+              <p>A <strong>Free Key</strong> is available at no cost to test basic features and verify compatibility on your device (including Shizuku or Wireless Debugging). We strongly recommend trying it first before purchasing a Standard or Pro plan.</p>
+            </article>
+
+            <article class="refund-card ok">
+              <h3><span class="r-badge ok">✓</span>A refund can be given if</h3>
+              <ul>
+                <li>Your license fails to activate after a successful payment, and our team cannot fix it within a reasonable time.</li>
+                <li>You were charged twice for the same license plan.</li>
+                <li>The app experiences a severe error making it completely unusable on your device, and our team cannot resolve it.</li>
+              </ul>
+              <div class="refund-note">Requests must be made within <strong>7 days</strong> of purchase with proof of payment and your <strong>Device ID</strong>.</div>
+            </article>
+
+            <article class="refund-card no">
+              <h3><span class="r-badge no">✕</span>A refund cannot be given if</h3>
+              <ul>
+                <li>You change your mind after the license has been activated and used.</li>
+                <li>You purchased the wrong plan (Standard vs. Pro) or want to switch durations.</li>
+                <li>You switch devices — for single-device keys, use the in-app <strong>Reset Device</strong> feature (limit: once every 24 hours).</li>
+                <li>Your game account receives action from the game provider (e.g., Roblox or Free Fire).</li>
+                <li>An expected feature is not listed in your plan, or requires <strong>Root (LV 3)</strong> access on a non-rooted device.</li>
+                <li>Your license is revoked for violating terms, including unauthorized sharing of a single-device key.</li>
+              </ul>
+            </article>
+
+            <article class="refund-card">
+              <h3><span class="r-badge info">?</span>How to request a refund</h3>
+              <p>Contact our official WhatsApp support with:</p>
+              <ul>
+                <li>Purchase date and proof of payment/transfer.</li>
+                <li>Your <strong>Device ID</strong> (under <em>Account → License</em> in the app).</li>
+                <li>Your license key <span class="mono">MZX-XXXX-XXXX</span> (if already issued).</li>
+                <li>A brief description of the issue and screenshots if available.</li>
+              </ul>
+              <div class="refund-note">Reviewed within <strong>3 business days</strong>. Approved refunds are returned via the same payment method.</div>
+            </article>
+
+            <article class="refund-card">
+              <h3><span class="r-badge info">!</span>Before requesting a refund</h3>
+              <p>Many issues can be solved quickly — such as re-activating Shizuku or Wireless Debugging after a restart, or enabling required permissions. Please contact support first before requesting a refund.</p>
+              <div class="refund-note"><a href="https://wa.me/message/2ZEKXHODTY3TG1" target="_blank" rel="noopener" style="color:var(--emerald);font-weight:700">Contact WhatsApp Support →</a></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
@@ -1197,6 +1430,7 @@
             <li><a href="#aktivasi">Cara Aktivasi</a></li>
             <li><a href="#perbandingan">Perbandingan Tier</a></li>
             <li><a href="#faq">FAQ</a></li>
+            <li><a href="#refund">Kebijakan Refund</a></li>
             <li><a href="https://wa.me/message/2ZEKXHODTY3TG1" target="_blank" rel="noopener">Order / Bantuan WA</a></li>
           </ul>
         </div>
@@ -1222,7 +1456,7 @@
       <div class="modal-head">
         <div>
           <h3 id="modalTitle">Key PRO • Permanent</h3>
-          <div class="modal-sub" id="modalSub">Rp 50.000 • Aktif selamanya</div>
+          <div class="modal-sub" id="modalSub">Rp 80.000 • Aktif selamanya</div>
         </div>
         <button type="button" class="close-btn" aria-label="Tutup" onclick="closeModal()">×</button>
       </div>
@@ -1271,38 +1505,65 @@
   </div>
 
   <script>
+    /* =========================================================
+       PENGATURAN HARGA & MODE PROMO (EDIT DI SINI SAJA)
+       - Isi angka tanpa "Rp" dan tanpa titik (contoh: 25000).
+       - Untuk menyalakan PROMO: ubah promoMode: true, lalu atur
+         angka di promo tiap paket.
+       - Saat promoMode: false, otomatis memakai harga normal
+         (dan old sebagai harga coret).
+       - Semua kartu harga, % diskon, banner promo, dan teks
+         "mulai Rp ..." otomatis ikut berubah.
+       ========================================================= */
+    const PRICE_CONFIG = {
+      promoMode: false,
+      promoLabel: "PROMO SPESIAL",
+      promoNote: "Diskon terbatas! Harga kembali normal setelah promo berakhir.",
+      packages: {
+        pro_30d:  { normal: 25000, old: 50000,  promo: 20000 },
+        pro_90d:  { normal: 50000, old: 80000,  promo: 40000 },
+        pro_perm: { normal: 80000, old: 100000, promo: 65000 },
+        std_30d:  { normal: 15000, old: 25000,  promo: 10000 },
+        std_90d:  { normal: 25000, old: 35000,  promo: 20000 },
+        std_perm: { normal: 35000, old: 50000,  promo: 25000 }
+      }
+    };
+
+    function formatRupiah(amount) {
+      return "Rp " + Number(amount || 0).toLocaleString("id-ID");
+    }
+
+    function getActivePricing(id) {
+      const cfg = PRICE_CONFIG.packages[id];
+      if (!cfg) return { priceNum: 0, oldNum: 0, price: "Rp 0", oldPrice: "" };
+      const isPromo = Boolean(PRICE_CONFIG.promoMode && cfg.promo > 0 && cfg.promo < cfg.normal);
+      const priceNum = isPromo ? cfg.promo : cfg.normal;
+      const oldNum = isPromo ? (cfg.old > cfg.normal ? cfg.old : cfg.normal) : cfg.old;
+      return {
+        priceNum,
+        oldNum,
+        price: formatRupiah(priceNum),
+        oldPrice: oldNum > priceNum ? formatRupiah(oldNum) : "",
+        isPromo
+      };
+    }
+
     const PACKAGES = {
       PRO: [
-        {
-          id: "pro_7d",
-          name: "Trial 7 Hari",
-          fullName: "Key PRO • 7 Hari",
-          dur: "Aktif 7 hari penuh",
-          price: "Rp 8.000",
-          oldPrice: "Rp 15.000",
-          tag: "PRO 7H",
-          featured: false,
-          features: [
-            "Semua fitur Standard",
-            "PRIME Roblox Pro (240 FPS)",
-            "Sensi Stabilitas (touchremap v3)",
-            "Semua Pro Tools & Terminal"
-          ]
-        },
         {
           id: "pro_30d",
           name: "1 Bulan",
           fullName: "Key PRO • 1 Bulan",
           dur: "Aktif 30 hari penuh",
-          price: "Rp 20.000",
-          oldPrice: "Rp 49.000",
+          price: getActivePricing("pro_30d").price,
+          oldPrice: getActivePricing("pro_30d").oldPrice,
           tag: "PRO 30H",
           featured: false,
           features: [
             "Semua fitur Standard",
-            "PRIME Roblox Pro (240 FPS)",
-            "Sensi Stabilitas & profil per-game",
-            "HyperBoost, ART & Freezer"
+            "HyperBoost Ultra & ART Speed Compiler",
+            "Background Freezer & Touch Boost Pro",
+            "DNS Gaming, Pelindung Termal & Terminal Skrip"
           ]
         },
         {
@@ -1310,14 +1571,14 @@
           name: "3 Bulan",
           fullName: "Key PRO • 3 Bulan",
           dur: "Aktif 90 hari penuh",
-          price: "Rp 40.000",
-          oldPrice: "Rp 99.000",
+          price: getActivePricing("pro_90d").price,
+          oldPrice: getActivePricing("pro_90d").oldPrice,
           tag: "HEMAT",
           featured: false,
           features: [
             "Semua fitur Standard",
-            "PRIME Roblox Pro (240 FPS)",
-            "Sensi Stabilitas (touchremap v3)",
+            "HyperBoost Ultra & ART Speed Compiler",
+            "Background Freezer & Touch Boost Pro",
             "Prioritas update & bantuan admin"
           ]
         },
@@ -1326,50 +1587,34 @@
           name: "Permanent",
           fullName: "Key PRO • Permanent",
           dur: "Aktif selamanya (sekali bayar)",
-          price: "Rp 50.000",
-          oldPrice: "Rp 150.000",
+          price: getActivePricing("pro_perm").price,
+          oldPrice: getActivePricing("pro_perm").oldPrice,
           tag: "TERBAIK",
           featured: true,
           features: [
             "Semua fitur Standard + Unlimited",
-            "PRIME Roblox Pro (240 FPS)",
-            "Sensi Stabilitas (touchremap v3)",
-            "HyperBoost, ART, Freezer & Terminal",
+            "HyperBoost Ultra & ART Speed Compiler",
+            "Background Freezer & Touch Boost Pro",
+            "DNS Gaming, Pelindung Termal & Terminal Skrip",
             "Prioritas update fitur baru"
           ]
         }
       ],
       STANDARD: [
         {
-          id: "std_7d",
-          name: "Trial 7 Hari",
-          fullName: "Key STANDARD • 7 Hari",
-          dur: "Aktif 7 hari penuh",
-          price: "Rp 5.000",
-          oldPrice: "Rp 10.000",
-          tag: "STD 7H",
-          featured: false,
-          features: [
-            "Unlimited Energy (bebas iklan)",
-            "PRIME Roblox + 7 Preset Game",
-            "Console Deck Overlay",
-            "Crosshair Custom & Smart DPI"
-          ]
-        },
-        {
           id: "std_30d",
           name: "1 Bulan",
           fullName: "Key STANDARD • 1 Bulan",
           dur: "Aktif 30 hari penuh",
-          price: "Rp 10.000",
-          oldPrice: "Rp 25.000",
+          price: getActivePricing("std_30d").price,
+          oldPrice: getActivePricing("std_30d").oldPrice,
           tag: "STD 30H",
           featured: false,
           features: [
             "Unlimited Energy (bebas iklan)",
-            "PRIME Roblox + FPS Limit Android",
-            "Console Deck Overlay",
-            "Mode Ringan Auto-Reset"
+            "Game Turbo & Sensi X+Y",
+            "Smart DPI & Tekstur Ringan",
+            "Floating Crosshair Custom"
           ]
         },
         {
@@ -1377,15 +1622,15 @@
           name: "3 Bulan",
           fullName: "Key STANDARD • 3 Bulan",
           dur: "Aktif 90 hari penuh",
-          price: "Rp 25.000",
-          oldPrice: "Rp 60.000",
+          price: getActivePricing("std_90d").price,
+          oldPrice: getActivePricing("std_90d").oldPrice,
           tag: "HEMAT",
           featured: false,
           features: [
             "Unlimited Energy (bebas iklan)",
-            "PRIME Roblox + 7 Preset Game",
-            "Console Deck Overlay",
-            "Crosshair Custom & Game Turbo"
+            "Game Turbo & Sensi X+Y",
+            "Smart DPI & Tekstur Ringan",
+            "Floating Crosshair Custom"
           ]
         },
         {
@@ -1393,20 +1638,33 @@
           name: "Permanent",
           fullName: "Key STANDARD • Permanent",
           dur: "Aktif selamanya (sekali bayar)",
-          price: "Rp 35.000",
-          oldPrice: "Rp 90.000",
+          price: getActivePricing("std_perm").price,
+          oldPrice: getActivePricing("std_perm").oldPrice,
           tag: "POPULER",
           featured: true,
           features: [
             "Unlimited Energy selamanya",
-            "PRIME Roblox + 7 Preset Game",
-            "FPS Limit Android & Game Turbo",
-            "Console Deck & Crosshair Custom",
-            "Mode Ringan Auto-Reset & Smart DPI"
+            "Game Turbo & Sensi X+Y",
+            "Smart DPI & Tekstur Ringan",
+            "Floating Crosshair Custom",
+            "Mode Ringan Auto-Reset"
           ]
         }
       ]
     };
+
+    (function syncPromoUI() {
+      const banner = document.getElementById("promoBanner");
+      if (banner && PRICE_CONFIG.promoMode) {
+        banner.innerHTML = `<strong>${PRICE_CONFIG.promoLabel}</strong> ${PRICE_CONFIG.promoNote}`;
+        banner.classList.add("show");
+      }
+      const heroMin = document.getElementById("heroMinPrice");
+      if (heroMin) {
+        const minVal = Math.min(...Object.keys(PRICE_CONFIG.packages).map(id => getActivePricing(id).priceNum));
+        heroMin.textContent = formatRupiah(minVal);
+      }
+    })();
 
     const ACTIVATION_TABS = {
       auto: [
@@ -1593,6 +1851,15 @@
 
     renderGrid();
     switchAct("auto");
+  
+    function setRefundLang(lang) {
+      const sec = document.getElementById("refund");
+      if (!sec) return;
+      const isEn = lang === "en";
+      sec.classList.toggle("en", isEn);
+      document.getElementById("rBtnId").classList.toggle("active", !isEn);
+      document.getElementById("rBtnEn").classList.toggle("active", isEn);
+    }
   </script>
 </body>
 </html>
